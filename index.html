@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InflueZone — Influencer ve Kampanya Yönetimi</title>
+<script>
+  (function () {
+    var tema = null;
+    try { tema = localStorage.getItem("influezone_tema"); } catch (e) { tema = null; }
+    if (tema !== "light" && tema !== "dark") {
+      tema = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", tema);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"] },
+        colors: {
+          zemin: "var(--bg)",
+          yuzey: "var(--surface)",
+          metin: "var(--text)",
+          soluk: "var(--muted)",
+          cizgi: "var(--border)",
+          "cizgi-koyu": "var(--border-strong)",
+          ana: "var(--primary)",
+          "ana-ustu": "var(--on-primary)",
+          vurgu: "var(--accent)",
+          "vurgu-metin": "var(--accent-text)",
+          vurgulu: "var(--hover)",
+          tehlike: "var(--danger)"
+        }
+      }
+    }
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --text: #111827;
+    --muted: #5f6672;
+    --border: #e5e7eb;
+    --border-strong: #cfd4dc;
+    --primary: #111827;
+    --primary-hover: #1f2937;
+    --on-primary: #ffffff;
+    --accent: #2563eb;
+    --accent-text: #2563eb;
+    --hover: #f3f4f6;
+    --danger: #b91c1c;
+    --backdrop: rgba(17, 24, 39, 0.55);
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0f17;
+    --surface: #111827;
+    --text: #f9fafb;
+    --muted: #a7adb9;
+    --border: #283041;
+    --border-strong: #3b455a;
+    --primary: #f9fafb;
+    --primary-hover: #e5e7eb;
+    --on-primary: #111827;
+    --accent: #2563eb;
+    --accent-text: #8ab4ff;
+    --hover: #1b2333;
+    --danger: #fca5a5;
+    --backdrop: rgba(0, 0, 0, 0.65);
+  }
+  html, body { background: var(--bg); color: var(--text); }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  .dugme {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
+    font-weight: 500; font-size: 14px; white-space: nowrap; flex-shrink: 0; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .dugme-ana { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .dugme-ana:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .dugme-cizgi { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .dugme-cizgi:hover { background: var(--hover); }
+  .dugme-tehlike { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
+  .dugme-tehlike:hover { background: #991b1b; border-color: #991b1b; }
+  .ikon-dugme {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    border-radius: 12px; border: 1px solid transparent; color: var(--text); background: transparent;
+    cursor: pointer; flex-shrink: 0; transition: background-color .15s ease, border-color .15s ease;
+  }
+  .ikon-dugme:hover { background: var(--hover); border-color: var(--border); }
+  .girdi {
+    width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong);
+    border-radius: 12px; background: var(--surface); color: var(--text); font-size: 15px;
+    font-family: inherit; transition: border-color .15s ease;
+  }
+  .girdi::placeholder { color: var(--muted); }
+  .girdi:focus { outline: 2px solid var(--accent-text); outline-offset: 1px; border-color: var(--accent-text); }
+  .girdi[aria-invalid="true"] { border-color: var(--danger); }
+  .menu-bag {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px;
+    font-size: 14px; font-weight: 500; white-space: nowrap; flex-shrink: 0; color: var(--muted);
+    cursor: pointer; transition: background-color .15s ease, color .15s ease;
+  }
+  .menu-bag:hover { color: var(--text); background: var(--hover); }
+  .menu-bag[aria-current="page"] { color: var(--text); background: var(--hover); font-weight: 600; }
+  .rozet {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="sticky top-0 z-30 bg-yuzey border-b border-cizgi">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
+    <button type="button" data-action="nav" data-ekran="panel" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap h-11 rounded-xl" aria-label="InflueZone, Panel ekranına git">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="0" y="0" width="28" height="28" rx="8" fill="var(--primary)"></rect>
+        <rect x="8" y="7" width="3.5" height="14" rx="1" fill="var(--on-primary)"></rect>
+        <path d="M14 7h7v3.2h-3.2L21 21h-7v-3.2h3.2L14 7z" fill="var(--on-primary)"></path>
+        <circle cx="22" cy="6" r="3" fill="#2563eb"></circle>
+      </svg>
+      <span class="font-semibold text-[17px] tracking-tight text-metin">InflueZone</span>
+    </button>
+    <nav id="ustMenu" class="hidden min-[900px]:flex items-center gap-1 ml-6" aria-label="Ana menü"></nav>
+    <div class="ml-auto flex items-center gap-2 shrink-0">
+      <button type="button" id="temaDugme" data-action="tema" class="ikon-dugme" aria-label="Koyu görünüme geç"></button>
+      <button type="button" id="menuDugme" data-action="menu" class="ikon-dugme min-[900px]:hidden" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mobilMenu">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"></path></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobilMenu" class="hidden min-[900px]:hidden border-t border-cizgi bg-yuzey">
+    <nav id="mobilMenuIc" class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-1" aria-label="Mobil menü"></nav>
+  </div>
+</header>
+
+<main id="uygulama" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10"></main>
+
+<div id="modalKok"></div>
+
+<div class="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pointer-events-none">
+  <div id="bildirim" role="status" aria-live="polite" class="opacity-0 translate-y-2 transition-all duration-200 bg-ana text-ana-ustu text-sm font-medium px-4 py-3 rounded-xl max-w-full"></div>
+</div>
+
+<script>
+  /* ---------- Sabitler ---------- */
+  const DEPO_ANAHTAR = "influezone_veri_v1";
+  const TEMA_ANAHTAR = "influezone_tema";
+  const KATEGORILER = ["Moda", "Güzellik", "Teknoloji", "Yemek", "Seyahat", "Spor", "Oyun", "Yaşam"];
+  const DURUMLAR = ["Planlandı", "Aktif", "Duraklatıldı", "Tamamlandı"];
+  const EKRANLAR = [
+    { id: "panel", ad: "Panel" },
+    { id: "influencerlar", ad: "Influencerlar" },
+    { id: "kampanyalar", ad: "Kampanyalar" }
+  ];
+  const GUN_MS = 86400000;
+
+  const IKON = {
+    arti: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>`,
+    kalem: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z"></path></svg>`,
+    cop: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v4.5M11.5 9v4.5"></path></svg>`,
+    gunes: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.5"></circle><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"></path></svg>`,
+    ay: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.5A7 7 0 0 1 8.5 3.5a7 7 0 1 0 8 8z"></path></svg>`,
+    kapat: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg>`
+  };
+
+  /* ---------- Depolama (erişilemezse bellekte devam eder) ---------- */
+  const bellek = {};
+  function depoOku(anahtar) {
+    try {
+      const v = localStorage.getItem(anahtar);
+      return v === null ? (anahtar in bellek ? bellek[anahtar] : null) : v;
+    } catch (e) {
+      return anahtar in bellek ? bellek[anahtar] : null;
+    }
+  }
+  function depoYaz(anahtar, deger) {
+    bellek[anahtar] = deger;
+    try { localStorage.setItem(anahtar, deger); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- Yardımcılar ---------- */
+  const sayiFmt = new Intl.NumberFormat("tr-TR");
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function para(n) { return "₺" + sayiFmt.format(Number(n) || 0); }
+  function oran(n) { return "%" + (Number(n) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function isoGun(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const g = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${g}`;
+  }
+  function gunEkle(n) { return isoGun(new Date(Date.now() + n * GUN_MS)); }
+  function tarihFmt(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const p = iso.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function yeniId(on) { return on + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function basHarfler(ad) {
+    const p = String(ad).trim().split(/\s+/).filter(Boolean);
+    if (!p.length) return "?";
+    const ilk = p[0].charAt(0);
+    const son = p.length > 1 ? p[p.length - 1].charAt(0) : "";
+    return (ilk + son).toLocaleUpperCase("tr-TR");
+  }
+  function tamSayi(metin) {
+    const temiz = String(metin).replace(/[^\d]/g, "");
+    return temiz === "" ? NaN : parseInt(temiz, 10);
+  }
+  function ondalik(metin) {
+    const temiz = String(metin).trim().replace("%", "").replace(",", ".");
+    return temiz === "" ? NaN : Number(temiz);
+  }
+
+  /* ---------- Örnek veriler ---------- */
+  function ornekVeri() {
+    const simdi = Date.now();
+    const inf = [
+      ["Elif Yıldırım", "Moda", 482000, 4.6, 38000],
+      ["Mert Kaya", "Teknoloji", 315000, 3.9, 27500],
+      ["Zeynep Arslan", "Güzellik", 728000, 5.2, 54000],
+      ["Can Demirtaş", "Oyun", 1240000, 6.8, 85000],
+      ["Selin Aksoy", "Yemek", 196000, 7.1, 16000],
+      ["Burak Özdemir", "Spor", 264000, 4.3, 21000],
+      ["Deniz Çelik", "Seyahat", 153000, 5.9, 14500],
+      ["Ayşe Nur Polat", "Yaşam", 89000, 8.4, 9000]
+    ].map((k, i) => ({ id: "i_ornek" + (i + 1), ad: k[0], kategori: k[1], takipci: k[2], etkilesim: k[3], ucret: k[4], olusturma: simdi - i * GUN_MS }));
+    const kmp = [
+      ["Yaz Koleksiyonu Lansmanı", 250000, -10, 20, "Aktif"],
+      ["Yeni Telefon Tanıtımı", 420000, 7, 37, "Planlandı"],
+      ["Lezzet Rotaları", 95000, -5, 25, "Aktif"],
+      ["Spor Giyim İş Birliği", 140000, -20, 10, "Duraklatıldı"],
+      ["Cilt Bakım Serisi", 180000, -60, -30, "Tamamlandı"]
+    ].map((k, i) => ({ id: "k_ornek" + (i + 1), ad: k[0], butce: k[1], baslangic: gunEkle(k[2]), bitis: gunEkle(k[3]), durum: k[4], olusturma: simdi - i * GUN_MS }));
+    return { influencerlar: inf, kampanyalar: kmp };
+  }
+
+  function veriYukle() {
+    const ham = depoOku(DEPO_ANAHTAR);
+    if (ham) {
+      try {
+        const v = JSON.parse(ham);
+        if (v && Array.isArray(v.influencerlar) && Array.isArray(v.kampanyalar)) {
+          return { influencerlar: v.influencerlar, kampanyalar: v.kampanyalar };
+        }
+      } catch (e) { /* bozuk kayıt: örnek veriye dön */ }
+    }
+    return ornekVeri();
+  }
+
+  /* ---------- Durum ---------- */
+  const baslangicVeri = veriYukle();
+  const state = {
+    ekran: "panel",
+    tema: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
+    menuAcik: false,
+    modal: null,
+    influencerlar: baslangicVeri.influencerlar,
+    kampanyalar: baslangicVeri.kampanyalar
+  };
+  let sonOdak = null;
+  let bildirimZaman = null;
+  let arkaBasildi = false;
+
+  function kaydet() {
+    const tamam = depoYaz(DEPO_ANAHTAR, JSON.stringify({ influencerlar: state.influencerlar, kampanyalar: state.kampanyalar }));
+    return tamam;
+  }
+
+  /* ---------- Bildirim ---------- */
+  function bildir(metin) {
+    const k = document.getElementById("bildirim");
+    k.textContent = metin;
+    k.classList.remove("opacity-0", "translate-y-2");
+    clearTimeout(bildirimZaman);
+    bildirimZaman = setTimeout(() => { k.classList.add("opacity-0", "translate-y-2"); }, 2600);
+  }
+
+  /* ---------- Ortak parçalar ---------- */
+  function durumRozeti(durum) {
+    const stil = {
+      "Aktif": "bg-vurgu text-white border-vurgu",
+      "Tamamlandı": "bg-ana text-ana-ustu border-ana",
+      "Planlandı": "bg-transparent text-metin border-cizgi-koyu",
+      "Duraklatıldı": "bg-transparent text-soluk border-cizgi-koyu border-dashed"
+    };
+    const sinif = stil[durum] || stil["Planlandı"];
+    return `<span class="rozet ${sinif}">${esc(durum)}</span>`;
+  }
+  function avatar(ad) {
+    return `<span class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-cizgi-koyu bg-zemin text-metin text-xs font-semibold shrink-0" aria-hidden="true">${esc(basHarfler(ad))}</span>`;
+  }
+  function bosDurum(baslik, aciklama, dugmeMetni, aksiyon) {
+    return `
+      <div class="bg-yuzey border border-cizgi rounded-xl px-6 py-14 text-center">
+        <div class="mx-auto w-12 h-12 rounded-xl border border-cizgi-koyu flex items-center justify-center text-soluk mb-4">${IKON.arti}</div>
+        <h2 class="text-base font-semibold text-metin">${esc(baslik)}</h2>
+        <p class="text-soluk mt-1 mb-5">${esc(aciklama)}</p>
+        <button type="button" class="dugme dugme-ana" data-action="${aksiyon}">${IKON.arti}<span>${esc(dugmeMetni)}</span></button>
+      </div>`;
+  }
+  function yeniden(liste) { return liste.slice().sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0)); }
+
+  /* ---------- Menü ve tema ---------- */
+  function renderMenu() {
+    const bag = (e) => `<button type="button" class="menu-bag" data-action="nav" data-ekran="${e.id}" ${state.ekran === e.id ? `aria-current="page"` : ""}>${esc(e.ad)}</button>`;
+    document.getElementById("ustMenu").innerHTML = EKRANLAR.map(bag).join("");
+    document.getElementById("mobilMenuIc").innerHTML = EKRANLAR.map(bag).join("");
+    const mobil = document.getElementById("mobilMenu");
+    const dugme = document.getElementById("menuDugme");
+    mobil.classList.toggle("hidden", !state.menuAcik);
+    dugme.setAttribute("aria-expanded", state.menuAcik ? "true" : "false");
+    dugme.setAttribute("aria-label", state.menuAcik ? "Menüyü kapat" : "Menüyü aç");
+  }
+  function temaUygula() {
+    document.documentElement.setAttribute("data-theme", state.tema);
+    const d = document.getElementById("temaDugme");
+    const koyu = state.tema === "dark";
+    d.innerHTML = koyu ? IKON.gunes : IKON.ay;
+    d.setAttribute("aria-label", koyu ? "Açık görünüme geç" : "Koyu görünüme geç");
+    d.setAttribute("title", koyu ? "Açık görünüm" : "Koyu görünüm");
+  }
+
+  /* ---------- Ekran: Panel ---------- */
+  function ekranPanel() {
+    const inf = yeniden(state.influencerlar).slice(0, 5);
+    const kmp = yeniden(state.kampanyalar).slice(0, 5);
+
+    const infListe = inf.length ? `
+      <ul class="divide-y divide-cizgi">
+        ${inf.map((k) => `
+          <li class="flex items-center gap-3 px-5 py-3.5">
+            ${avatar(k.ad)}
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-metin truncate">${esc(k.ad)}</p>
+              <p class="text-sm text-soluk truncate">${esc(k.kategori)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-medium text-metin tabular-nums">${sayiFmt.format(k.takipci)}</p>
+              <p class="text-xs text-soluk">takipçi</p>
+            </div>
+          </li>`).join("")}
+      </ul>` : `
+      <div class="px-5 py-10 text-center">
+        <p class="text-soluk mb-4">Henüz influencer eklenmedi.</p>
+        <button type="button" class="dugme dugme-cizgi" data-action="influencer-ekle">${IKON.arti}<span>Influencer ekle</span></button>
+      </div>`;
+
+    const kmpListe = kmp.length ? `
+      <ul class="divide-y divide-cizgi">
+        ${kmp.map((k) => `
+          <li class="flex items-center gap-3 px-5 py-3.5">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-metin truncate">${esc(k.ad)}</p>
+              <p class="text-sm text-soluk truncate">${tarihFmt(k.baslangic)} – ${tarihFmt(k.bitis)}</p>
+            </div>
+            <div class="shrink-0">${durumRozeti(k.durum)}</div>
+          </li>`).join("")}
+      </ul>` : `
+      <div class="px-5 py-10 text-center">
+        <p class="text-soluk mb-4">Henüz kampanya eklenmedi.</p>
+        <button type="button" class="dugme dugme-cizgi" data-action="kampanya-ekle">${IKON.arti}<span>Kampanya ekle</span></button>
+      </div>`;
+
+    return `
+      <section>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-metin">Panel</h1>
+            <p class="text-soluk mt-1">Influencer ve kampanyalarınıza genel bakış.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="dugme dugme-cizgi" data-action="kampanya-ekle">${IKON.arti}<span>Kampanya ekle</span></button>
+            <button type="button" class="dugme dugme-ana" data-action="influencer-ekle">${IKON.arti}<span>Influencer ekle</span></button>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="bg-yuzey border border-cizgi rounded-xl overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-cizgi">
+              <div>
+                <h2 class="font-semibold text-metin">Son eklenen influencerlar</h2>
+                <p class="text-sm text-soluk">Toplam ${state.influencerlar.length} kayıt</p>
+              </div>
+              <button type="button" class="menu-bag !text-vurgu-metin" data-action="nav" data-ekran="influencerlar">Tümünü gör</button>
+            </div>
+            ${infListe}
+          </div>
+
+          <div class="bg-yuzey border border-cizgi rounded-xl overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-cizgi">
+              <div>
+                <h2 class="font-semibold text-metin">Son eklenen kampanyalar</h2>
+                <p class="text-sm text-soluk">Toplam ${state.kampanyalar.length} kayıt</p>
+              </div>
+              <button type="button" class="menu-bag !text-vurgu-metin" data-action="nav" data-ekran="kampanyalar">Tümünü gör</button>
+            </div>
+            ${kmpListe}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- Ekran: Influencerlar ---------- */
+  function ekranInfluencerlar() {
+    const liste = yeniden(state.influencerlar);
+    const ust = `
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-metin">Influencerlar</h1>
+          <p class="text-soluk mt-1">${liste.length} kayıt</p>
+        </div>
+        <button type="button" class="dugme dugme-ana" data-action="influencer-ekle">${IKON.arti}<span>Influencer ekle</span></button>
+      </div>`;
+
+    if (!liste.length) {
+      return `<section>${ust}${bosDurum("Henüz influencer yok", "İlk influencer kaydınızı ekleyerek başlayın.", "Influencer ekle", "influencer-ekle")}</section>`;
+    }
+
+    const satirlar = liste.map((k) => `
+      <tr class="border-b border-cizgi last:border-b-0">
+        <td class="px-5 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${avatar(k.ad)}
+            <span class="font-medium text-metin truncate">${esc(k.ad)}</span>
+          </div>
+        </td>
+        <td class="px-5 py-3 text-metin whitespace-nowrap">${esc(k.kategori)}</td>
+        <td class="px-5 py-3 text-right text-metin tabular-nums whitespace-nowrap">${sayiFmt.format(k.takipci)}</td>
+        <td class="px-5 py-3 text-right text-metin tabular-nums whitespace-nowrap">${oran(k.etkilesim)}</td>
+        <td class="px-5 py-3 text-right text-metin tabular-nums whitespace-nowrap font-medium">${para(k.ucret)}</td>
+        <td class="px-3 py-2">
+          <div class="flex justify-end gap-1">
+            <button type="button" class="ikon-dugme" data-action="influencer-duzenle" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kaydını düzenle" title="Düzenle">${IKON.kalem}</button>
+            <button type="button" class="ikon-dugme" data-action="influencer-sil" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kaydını sil" title="Sil">${IKON.cop}</button>
+          </div>
+        </td>
+      </tr>`).join("");
+
+    const kartlar = liste.map((k) => `
+      <li class="p-4">
+        <div class="flex items-center gap-3">
+          ${avatar(k.ad)}
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-metin truncate">${esc(k.ad)}</p>
+            <p class="text-sm text-soluk">${esc(k.kategori)}</p>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="ikon-dugme" data-action="influencer-duzenle" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kaydını düzenle">${IKON.kalem}</button>
+            <button type="button" class="ikon-dugme" data-action="influencer-sil" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kaydını sil">${IKON.cop}</button>
+          </div>
+        </div>
+        <dl class="grid grid-cols-3 gap-3 mt-3 text-sm">
+          <div><dt class="text-soluk text-xs">Takipçi</dt><dd class="text-metin font-medium tabular-nums">${sayiFmt.format(k.takipci)}</dd></div>
+          <div><dt class="text-soluk text-xs">Etkileşim</dt><dd class="text-metin font-medium tabular-nums">${oran(k.etkilesim)}</dd></div>
+          <div><dt class="text-soluk text-xs">Ücret</dt><dd class="text-metin font-medium tabular-nums">${para(k.ucret)}</dd></div>
+        </dl>
+      </li>`).join("");
+
+    return `
+      <section>
+        ${ust}
+        <div class="bg-yuzey border border-cizgi rounded-xl overflow-hidden">
+          <table class="w-full text-sm hidden md:table">
+            <thead>
+              <tr class="text-left text-soluk border-b border-cizgi">
+                <th scope="col" class="font-medium px-5 py-3">Ad</th>
+                <th scope="col" class="font-medium px-5 py-3">Kategori</th>
+                <th scope="col" class="font-medium px-5 py-3 text-right">Takipçi</th>
+                <th scope="col" class="font-medium px-5 py-3 text-right">Etkileşim</th>
+                <th scope="col" class="font-medium px-5 py-3 text-right">Ücret</th>
+                <th scope="col" class="px-3 py-3"><span class="sr-only">İşlemler</span></th>
+              </tr>
+            </thead>
+            <tbody>${satirlar}</tbody>
+          </table>
+          <ul class="md:hidden divide-y divide-cizgi">${kartlar}</ul>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- Ekran: Kampanyalar ---------- */
+  function ekranKampanyalar() {
+    const liste = yeniden(state.kampanyalar);
+    const ust = `
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-metin">Kampanyalar</h1>
+          <p class="text-soluk mt-1">${liste.length} kayıt</p>
+        </div>
+        <button type="button" class="dugme dugme-ana" data-action="kampanya-ekle">${IKON.arti}<span>Kampanya ekle</span></button>
+      </div>`;
+
+    if (!liste.length) {
+      return `<section>${ust}${bosDurum("Henüz kampanya yok", "İlk kampanyanızı ekleyerek başlayın.", "Kampanya ekle", "kampanya-ekle")}</section>`;
+    }
+
+    const satirlar = liste.map((k) => `
+      <tr class="border-b border-cizgi last:border-b-0">
+        <td class="px-5 py-3"><span class="font-medium text-metin">${esc(k.ad)}</span></td>
+        <td class="px-5 py-3 text-right text-metin tabular-nums whitespace-nowrap font-medium">${para(k.butce)}</td>
+        <td class="px-5 py-3 text-metin whitespace-nowrap">${tarihFmt(k.baslangic)} – ${tarihFmt(k.bitis)}</td>
+        <td class="px-5 py-3 whitespace-nowrap">${durumRozeti(k.durum)}</td>
+        <td class="px-3 py-2">
+          <div class="flex justify-end gap-1">
+            <button type="button" class="ikon-dugme" data-action="kampanya-duzenle" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kampanyasını düzenle" title="Düzenle">${IKON.kalem}</button>
+            <button type="button" class="ikon-dugme" data-action="kampanya-sil" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kampanyasını sil" title="Sil">${IKON.cop}</button>
+          </div>
+        </td>
+      </tr>`).join("");
+
+    const kartlar = liste.map((k) => `
+      <li class="p-4">
+        <div class="flex items-start gap-3">
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-metin">${esc(k.ad)}</p>
+            <p class="text-sm text-soluk mt-0.5">${tarihFmt(k.baslangic)} – ${tarihFmt(k.bitis)}</p>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="ikon-dugme" data-action="kampanya-duzenle" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kampanyasını düzenle">${IKON.kalem}</button>
+            <button type="button" class="ikon-dugme" data-action="kampanya-sil" data-id="${esc(k.id)}" aria-label="${esc(k.ad)} kampanyasını sil">${IKON.cop}</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3 mt-3">
+          ${durumRozeti(k.durum)}
+          <span class="text-metin font-medium tabular-nums">${para(k.butce)}</span>
+        </div>
+      </li>`).join("");
+
+    return `
+      <section>
+        ${ust}
+        <div class="bg-yuzey border border-cizgi rounded-xl overflow-hidden">
+          <table class="w-full text-sm hidden md:table">
+            <thead>
+              <tr class="text-left text-soluk border-b border-cizgi">
+                <th scope="col" class="font-medium px-5 py-3">Kampanya</th>
+                <th scope="col" class="font-medium px-5 py-3 text-right">Bütçe</th>
+                <th scope="col" class="font-medium px-5 py-3">Tarih</th>
+                <th scope="col" class="font-medium px-5 py-3">Durum</th>
+                <th scope="col" class="px-3 py-3"><span class="sr-only">İşlemler</span></th>
+              </tr>
+            </thead>
+            <tbody>${satirlar}</tbody>
+          </table>
+          <ul class="md:hidden divide-y divide-cizgi">${kartlar}</ul>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- Form parçaları ---------- */
+  function alanHata(hata, id) {
+    return hata ? `<p id="${id}" class="text-sm text-tehlike mt-1.5">${esc(hata)}</p>` : "";
+  }
+  function metinAlani(o) {
+    const hid = "hata_" + o.ad;
+    return `
+      <div class="${o.sinif || ""}">
+        <label for="f_${o.ad}" class="block text-sm font-medium text-metin mb-1.5">${esc(o.etiket)}</label>
+        <input id="f_${o.ad}" name="${o.ad}" type="${o.tip || "text"}" class="girdi" value="${esc(o.deger)}" autocomplete="off" ${o.ek || ""} ${o.hata ? `aria-invalid="true" aria-describedby="${hid}"` : ""}>
+        ${o.ipucu && !o.hata ? `<p class="text-xs text-soluk mt-1.5">${esc(o.ipucu)}</p>` : ""}
+        ${alanHata(o.hata, hid)}
+      </div>`;
+  }
+  function secimAlani(o) {
+    const hid = "hata_" + o.ad;
+    return `
+      <div class="${o.sinif || ""}">
+        <label for="f_${o.ad}" class="block text-sm font-medium text-metin mb-1.5">${esc(o.etiket)}</label>
+        <select id="f_${o.ad}" name="${o.ad}" class="girdi" ${o.hata ? `aria-invalid="true" aria-describedby="${hid}"` : ""}>
+          ${o.bos ? `<option value="">${esc(o.bos)}</option>` : ""}
+          ${o.secenekler.map((s) => `<option value="${esc(s)}" ${s === o.deger ? "selected" : ""}>${esc(s)}</option>`).join("")}
+        </select>
+        ${alanHata(o.hata, hid)}
+      </div>`;
+  }
+  function formAlt() {
+    return `
+      <div class="flex flex-wrap justify-end gap-2 mt-6">
+        <button type="button" class="dugme dugme-cizgi" data-action="modal-kapat">Vazgeç</button>
+        <button type="submit" class="dugme dugme-ana">Kaydet</button>
+      </div>`;
+  }
+
+  function formInfluencer(m) {
+    const d = m.degerler;
+    const h = m.hatalar || {};
+    return `
+      <form data-form="influencer" novalidate class="p-5">
+        <div class="grid gap-4 sm:grid-cols-2">
+          ${metinAlani({ ad: "ad", etiket: "Ad soyad", deger: d.ad, hata: h.ad, sinif: "sm:col-span-2", ek: `data-ilk-odak maxlength="60" placeholder="Örn. Elif Yıldırım"` })}
+          ${secimAlani({ ad: "kategori", etiket: "Kategori", deger: d.kategori, hata: h.kategori, secenekler: KATEGORILER, bos: "Seçin" })}
+          ${metinAlani({ ad: "takipci", etiket: "Takipçi sayısı", deger: d.takipci, hata: h.takipci, ek: `inputmode="numeric" placeholder="250000"` })}
+          ${metinAlani({ ad: "etkilesim", etiket: "Etkileşim oranı (%)", deger: d.etkilesim, hata: h.etkilesim, ek: `inputmode="decimal" placeholder="4,5"`, ipucu: "0 ile 100 arasında bir değer." })}
+          ${metinAlani({ ad: "ucret", etiket: "Ücret (₺)", deger: d.ucret, hata: h.ucret, ek: `inputmode="numeric" placeholder="25000"`, ipucu: "Tek paylaşım için ücret." })}
+        </div>
+        ${formAlt()}
+      </form>`;
+  }
+
+  function formKampanya(m) {
+    const d = m.degerler;
+    const h = m.hatalar || {};
+    return `
+      <form data-form="kampanya" novalidate class="p-5">
+        <div class="grid gap-4 sm:grid-cols-2">
+          ${metinAlani({ ad: "ad", etiket: "Kampanya adı", deger: d.ad, hata: h.ad, sinif: "sm:col-span-2", ek: `data-ilk-odak maxlength="80" placeholder="Örn. Yaz Koleksiyonu Lansmanı"` })}
+          ${metinAlani({ ad: "butce", etiket: "Bütçe (₺)", deger: d.butce, hata: h.butce, ek: `inputmode="numeric" placeholder="150000"` })}
+          ${secimAlani({ ad: "durum", etiket: "Durum", deger: d.durum, hata: h.durum, secenekler: DURUMLAR })}
+          ${metinAlani({ ad: "baslangic", etiket: "Başlangıç tarihi", tip: "date", deger: d.baslangic, hata: h.baslangic })}
+          ${metinAlani({ ad: "bitis", etiket: "Bitiş tarihi", tip: "date", deger: d.bitis, hata: h.bitis })}
+        </div>
+        ${formAlt()}
+      </form>`;
+  }
+
+  function silIcerik(m) {
+    const liste = m.silTur === "influencer" ? state.influencerlar : state.kampanyalar;
+    const k = liste.find((x) => x.id === m.id);
+    const ad = k ? k.ad : "Bu kayıt";
+    const ek = m.silTur === "influencer" ? "kaydını" : "kampanyasını";
+    return `
+      <div class="p-5">
+        <p class="text-metin"><strong class="font-semibold">${esc(ad)}</strong> ${ek} silmek istediğinize emin misiniz?</p>
+        <p class="text-sm text-soluk mt-1.5">Bu işlem geri alınamaz.</p>
+        <div class="flex flex-wrap justify-end gap-2 mt-6">
+          <button type="button" class="dugme dugme-cizgi" data-action="modal-kapat" data-ilk-odak>Vazgeç</button>
+          <button type="button" class="dugme dugme-tehlike" data-action="sil-onayla">Sil</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- Modal ---------- */
+  function modalKabuk(baslik, icerik) {
+    return `
+      <div id="modalArka" class="fixed inset-0 z-40 flex items-end sm:items-center justify-center sm:p-6" style="background: var(--backdrop)">
+        <div id="modalKutu" role="dialog" aria-modal="true" aria-labelledby="modalBaslik" class="bg-yuzey border border-cizgi w-full sm:max-w-lg rounded-t-xl sm:rounded-xl max-h-[92vh] overflow-y-auto">
+          <div class="flex items-center justify-between gap-3 pl-5 pr-3 py-3 border-b border-cizgi">
+            <h2 id="modalBaslik" class="text-base font-semibold text-metin">${esc(baslik)}</h2>
+            <button type="button" class="ikon-dugme" data-action="modal-kapat" aria-label="Pencereyi kapat">${IKON.kapat}</button>
+          </div>
+          ${icerik}
+        </div>
+      </div>`;
+  }
+
+  function renderModal() {
+    const kok = document.getElementById("modalKok");
+    const m = state.modal;
+    if (!m) {
+      kok.innerHTML = "";
+      document.body.style.overflow = "";
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    if (m.tur === "influencer") {
+      kok.innerHTML = modalKabuk(m.id ? "Influencer düzenle" : "Influencer ekle", formInfluencer(m));
+    } else if (m.tur === "kampanya") {
+      kok.innerHTML = modalKabuk(m.id ? "Kampanya düzenle" : "Kampanya ekle", formKampanya(m));
+    } else {
+      kok.innerHTML = modalKabuk(m.silTur === "influencer" ? "Influencer sil" : "Kampanya sil", silIcerik(m));
+    }
+    const kutu = document.getElementById("modalKutu");
+    const hedef = kutu.querySelector(`[aria-invalid="true"]`) || kutu.querySelector("[data-ilk-odak]") || kutu.querySelector("button");
+    if (hedef) hedef.focus();
+  }
+
+  function modalAc(modal) {
+    sonOdak = document.activeElement;
+    state.menuAcik = false;
+    renderMenu();
+    state.modal = modal;
+    renderModal();
+  }
+  function modalKapat() {
+    state.modal = null;
+    renderModal();
+    if (sonOdak && document.contains(sonOdak) && typeof sonOdak.focus === "function") sonOdak.focus();
+    sonOdak = null;
+  }
+
+  function influencerFormAc(id) {
+    const k = id ? state.influencerlar.find((x) => x.id === id) : null;
+    if (id && !k) { bildir("Kayıt bulunamadı."); return; }
+    const degerler = k
+      ? { ad: k.ad, kategori: k.kategori, takipci: String(k.takipci), etkilesim: String(k.etkilesim).replace(".", ","), ucret: String(k.ucret) }
+      : { ad: "", kategori: "", takipci: "", etkilesim: "", ucret: "" };
+    modalAc({ tur: "influencer", id: k ? k.id : null, degerler: degerler, hatalar: {} });
+  }
+  function kampanyaFormAc(id) {
+    const k = id ? state.kampanyalar.find((x) => x.id === id) : null;
+    if (id && !k) { bildir("Kayıt bulunamadı."); return; }
+    const degerler = k
+      ? { ad: k.ad, butce: String(k.butce), baslangic: k.baslangic, bitis: k.bitis, durum: k.durum }
+      : { ad: "", butce: "", baslangic: gunEkle(0), bitis: gunEkle(30), durum: "Planlandı" };
+    modalAc({ tur: "kampanya", id: k ? k.id : null, degerler: degerler, hatalar: {} });
+  }
+
+  /* ---------- Doğrulama ve kaydetme ---------- */
+  function sayiOku(metin) {
+    const t = String(metin === undefined ? "" : metin).trim().replace(/\s/g, "");
+    if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(t)) return NaN;
+    return tamSayi(t);
+  }
+  function tarihGecerli(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return false;
+    const p = iso.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
+  }
+  function kaydetVeBildir(metin) {
+    const tamam = kaydet();
+    bildir(tamam ? metin : metin + " Bu tarayıcıda kalıcı saklama kapalı; sayfa kapanınca kaybolabilir.");
+  }
+
+  function influencerKaydet(d) {
+    const m = state.modal;
+    if (!m || m.tur !== "influencer") return;
+    const h = {};
+    const ad = String(d.ad || "").trim().replace(/\s+/g, " ");
+    if (ad.length < 2) h.ad = "Ad en az 2 karakter olmalı.";
+    else if (ad.length > 60) h.ad = "Ad en fazla 60 karakter olabilir.";
+    if (!KATEGORILER.includes(d.kategori)) h.kategori = "Bir kategori seçin.";
+    const takipci = sayiOku(d.takipci);
+    if (isNaN(takipci)) h.takipci = "Tam sayı girin (ör. 250000).";
+    else if (takipci < 1) h.takipci = "Takipçi sayısı 0'dan büyük olmalı.";
+    else if (takipci > 2000000000) h.takipci = "Takipçi sayısı çok büyük.";
+    const etk = ondalik(d.etkilesim || "");
+    if (!isFinite(etk)) h.etkilesim = "Bir sayı girin (ör. 4,5).";
+    else if (etk < 0 || etk > 100) h.etkilesim = "Oran 0 ile 100 arasında olmalı.";
+    const ucret = sayiOku(d.ucret);
+    if (isNaN(ucret)) h.ucret = "Tam sayı girin (ör. 25000).";
+    else if (ucret > 1000000000) h.ucret = "Ücret çok büyük.";
+
+    if (Object.keys(h).length) {
+      m.degerler = d;
+      m.hatalar = h;
+      renderModal();
+      return;
+    }
+    const kayit = { ad: ad, kategori: d.kategori, takipci: takipci, etkilesim: Math.round(etk * 10) / 10, ucret: ucret };
+    const mevcut = m.id ? state.influencerlar.find((x) => x.id === m.id) : null;
+    if (mevcut) {
+      Object.assign(mevcut, kayit);
+    } else {
+      state.influencerlar.push(Object.assign({ id: yeniId("i"), olusturma: Date.now() }, kayit));
+    }
+    render();
+    modalKapat();
+    kaydetVeBildir(mevcut ? "Influencer güncellendi." : "Influencer eklendi.");
+  }
+
+  function kampanyaKaydet(d) {
+    const m = state.modal;
+    if (!m || m.tur !== "kampanya") return;
+    const h = {};
+    const ad = String(d.ad || "").trim().replace(/\s+/g, " ");
+    if (ad.length < 2) h.ad = "Kampanya adı en az 2 karakter olmalı.";
+    else if (ad.length > 80) h.ad = "Kampanya adı en fazla 80 karakter olabilir.";
+    const butce = sayiOku(d.butce);
+    if (isNaN(butce)) h.butce = "Tam sayı girin (ör. 150000).";
+    else if (butce < 1) h.butce = "Bütçe 0'dan büyük olmalı.";
+    else if (butce > 10000000000) h.butce = "Bütçe çok büyük.";
+    if (!DURUMLAR.includes(d.durum)) h.durum = "Bir durum seçin.";
+    const basOk = tarihGecerli(d.baslangic);
+    const bitOk = tarihGecerli(d.bitis);
+    if (!basOk) h.baslangic = "Başlangıç tarihini seçin.";
+    if (!bitOk) h.bitis = "Bitiş tarihini seçin.";
+    if (basOk && bitOk && d.bitis < d.baslangic) h.bitis = "Bitiş tarihi başlangıçtan önce olamaz.";
+
+    if (Object.keys(h).length) {
+      m.degerler = d;
+      m.hatalar = h;
+      renderModal();
+      return;
+    }
+    const kayit = { ad: ad, butce: butce, baslangic: d.baslangic, bitis: d.bitis, durum: d.durum };
+    const mevcut = m.id ? state.kampanyalar.find((x) => x.id === m.id) : null;
+    if (mevcut) {
+      Object.assign(mevcut, kayit);
+    } else {
+      state.kampanyalar.push(Object.assign({ id: yeniId("k"), olusturma: Date.now() }, kayit));
+    }
+    render();
+    modalKapat();
+    kaydetVeBildir(mevcut ? "Kampanya güncellendi." : "Kampanya eklendi.");
+  }
+
+  function silOnayla() {
+    const m = state.modal;
+    if (!m || m.tur !== "sil") return;
+    if (m.silTur === "influencer") {
+      state.influencerlar = state.influencerlar.filter((x) => x.id !== m.id);
+    } else {
+      state.kampanyalar = state.kampanyalar.filter((x) => x.id !== m.id);
+    }
+    render();
+    modalKapat();
+    kaydetVeBildir(m.silTur === "influencer" ? "Influencer silindi." : "Kampanya silindi.");
+  }
+
+  /* ---------- Ana render ---------- */
+  function render() {
+    renderMenu();
+    const kok = document.getElementById("uygulama");
+    if (state.ekran === "influencerlar") kok.innerHTML = ekranInfluencerlar();
+    else if (state.ekran === "kampanyalar") kok.innerHTML = ekranKampanyalar();
+    else kok.innerHTML = ekranPanel();
+    const baslik = EKRANLAR.find((e) => e.id === state.ekran);
+    document.title = (baslik ? baslik.ad + " · " : "") + "InflueZone";
+  }
+
+  function git(ekran) {
+    if (!EKRANLAR.some((e) => e.id === ekran)) return;
+    state.ekran = ekran;
+    state.menuAcik = false;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Olaylar ---------- */
+  document.addEventListener("mousedown", (e) => {
+    arkaBasildi = !!(e.target && e.target.id === "modalArka");
+  });
+
+  document.addEventListener("click", (e) => {
+    const hedef = e.target;
+    if (!hedef || typeof hedef.closest !== "function") return;
+    if (hedef.id === "modalArka") {
+      if (arkaBasildi) modalKapat();
+      arkaBasildi = false;
+      return;
+    }
+    const el = hedef.closest("[data-action]");
+    if (!el) return;
+    const id = el.dataset.id || null;
+    switch (el.dataset.action) {
+      case "nav":
+        git(el.dataset.ekran);
+        break;
+      case "tema":
+        state.tema = state.tema === "dark" ? "light" : "dark";
+        depoYaz(TEMA_ANAHTAR, state.tema);
+        temaUygula();
+        break;
+      case "menu":
+        state.menuAcik = !state.menuAcik;
+        renderMenu();
+        break;
+      case "influencer-ekle":
+        influencerFormAc(null);
+        break;
+      case "influencer-duzenle":
+        influencerFormAc(id);
+        break;
+      case "influencer-sil":
+        modalAc({ tur: "sil", silTur: "influencer", id: id });
+        break;
+      case "kampanya-ekle":
+        kampanyaFormAc(null);
+        break;
+      case "kampanya-duzenle":
+        kampanyaFormAc(id);
+        break;
+      case "kampanya-sil":
+        modalAc({ tur: "sil", silTur: "kampanya", id: id });
+        break;
+      case "modal-kapat":
+        modalKapat();
+        break;
+      case "sil-onayla":
+        silOnayla();
+        break;
+      default:
+        break;
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (!form || !form.matches || !form.matches("[data-form]")) return;
+    e.preventDefault();
+    const d = {};
+    new FormData(form).forEach((deger, anahtar) => { d[anahtar] = String(deger); });
+    if (form.dataset.form === "influencer") influencerKaydet(d);
+    else if (form.dataset.form === "kampanya") kampanyaKaydet(d);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (state.modal) {
+        modalKapat();
+      } else if (state.menuAcik) {
+        state.menuAcik = false;
+        renderMenu();
+        document.getElementById("menuDugme").focus();
+      }
+      return;
+    }
+    if (e.key === "Tab" && state.modal) {
+      const kutu = document.getElementById("modalKutu");
+      if (!kutu) return;
+      const odaklar = Array.from(kutu.querySelectorAll("button, input, select, textarea, a[href]")).filter((x) => !x.disabled);
+      if (!odaklar.length) return;
+      const ilk = odaklar[0];
+      const son = odaklar[odaklar.length - 1];
+      if (!kutu.contains(document.activeElement)) {
+        e.preventDefault();
+        ilk.focus();
+      } else if (e.shiftKey && document.activeElement === ilk) {
+        e.preventDefault();
+        son.focus();
+      } else if (!e.shiftKey && document.activeElement === son) {
+        e.preventDefault();
+        ilk.focus();
+      }
+    }
+  });
+
+  if (window.matchMedia) {
+    const genis = window.matchMedia("(min-width: 900px)");
+    const genisDegisti = (ev) => {
+      if (ev.matches && state.menuAcik) {
+        state.menuAcik = false;
+        renderMenu();
+      }
+    };
+    if (typeof genis.addEventListener === "function") genis.addEventListener("change", genisDegisti);
+    else if (typeof genis.addListener === "function") genis.addListener(genisDegisti);
+  }
+
+  /* ---------- Başlat ---------- */
+  temaUygula();
+  render();
+  if (!kaydet()) {
+    bildir("Bu tarayıcıda kalıcı saklama kapalı; kayıtlar sayfa kapanınca kaybolabilir.");
+  }
+</script>
+</body>
+</html>
